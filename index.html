@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEATHER FIT</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <p class="brand">WEATHER FIT</p>
+      <p id="place-type" class="place-type">집</p>
+      <h1 id="place">의왕시</h1>
+      <p id="temperature" class="hero-temperature">—</p>
+      <p id="feels" class="hero-feels">체감 온도 —</p>
+    </header>
+
+    <p id="status" class="status" role="status">날씨를 불러오는 중…</p>
+
+    <section class="moon-strip" aria-label="달 위상">
+      <span id="moon-icon" class="moon-icon" aria-hidden="true">◐</span>
+      <div>
+        <span class="small-label">달 위상</span>
+        <strong id="moon-phase">—</strong>
+      </div>
+    </section>
+
+    <div class="weather-grid">
+      <section class="card">
+        <h2>☀ 일몰</h2>
+        <p id="sunset" class="value time-value">—</p>
+
+        <div class="sun-graph" aria-hidden="true">
+          <svg viewBox="0 0 200 70">
+            <path class="sun-horizon" d="M0 55 H200" />
+            <path class="sun-arc" d="M10 55 Q100 -32 190 55" />
+            <circle id="sun-marker" cx="10" cy="55" r="5" />
+          </svg>
+        </div>
+
+        <p id="sunrise" class="note">일출 —</p>
+      </section>
+
+      <section class="card">
+        <h2>✳ 자외선 지수</h2>
+        <p id="uv" class="value">—</p>
+        <p id="uv-level" class="subvalue"></p>
+        <div class="uv-scale" aria-hidden="true">
+          <span id="uv-marker" hidden></span>
+        </div>
+        <p id="uv-note" class="note">—</p>
+      </section>
+
+      <section class="card">
+        <h2>◈ 강수량</h2>
+        <p id="rain" class="value">—</p>
+        <p class="subvalue">오늘 예상</p>
+        <p id="rain-note" class="note">—</p>
+      </section>
+
+      <section class="card">
+        <h2>◎ 가시거리</h2>
+        <p id="visibility" class="value">—</p>
+        <p id="visibility-note" class="note">—</p>
+      </section>
+
+      <section class="card">
+        <h2>≈ 습도</h2>
+        <p id="humidity" class="value">—</p>
+        <p id="dew-note" class="note">이슬점 —</p>
+      </section>
+
+      <section class="card">
+        <h2>◴ 기압</h2>
+        <div id="pressure-gauge" class="pressure-gauge">
+          <div class="gauge-ticks" aria-hidden="true"></div>
+          <div class="pressure-reading">
+            <span id="pressure-trend">—</span>
+            <strong id="pressure">—</strong>
+            <span>hPa</span>
+          </div>
+        </div>
+        <div class="pressure-labels" aria-hidden="true">
+          <span>저</span><span>고</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>다음 6시간 예보</h2>
+      <ul id="hourly" class="hourly"></ul>
+    </section>
+
+    <details class="panel">
+      <summary>상세 날씨 및 API 상태</summary>
+      <dl class="details-grid">
+        <div><dt>위도</dt><dd id="latitude">—</dd></div>
+        <div><dt>경도</dt><dd id="longitude">—</dd></div>
+        <div><dt>바람</dt><dd id="wind">—</dd></div>
+        <div><dt>적설 깊이</dt><dd id="snow">—</dd></div>
+        <div><dt>파도 높이</dt><dd id="waves">—</dd></div>
+        <div><dt>위치 정보</dt><dd id="geo-status">대기 중</dd></div>
+        <div><dt>Weather API</dt><dd id="weather-status">대기 중</dd></div>
+        <div><dt>UV 데이터</dt><dd id="uv-status">대기 중</dd></div>
+        <div><dt>Marine API</dt><dd id="marine-status">대기 중</dd></div>
+      </dl>
+    </details>
+
+    <button id="report-button" class="panel report-button" type="button">
+      <strong>문제 리포트</strong>
+      <span>현재 위치에서 관찰한 날씨와 예보가 다르면 기록할 수 있어요.</span>
+    </button>
+
+    <footer>날씨 데이터 제공 <a href="https://open-meteo.com/">Open-Meteo</a></footer>
+  </main>
+
+  <nav class="dock" aria-label="날씨 메뉴">
+    <a id="map-link" href="https://www.openstreetmap.org/" target="_blank"
+       rel="noopener noreferrer">지도 ↗</a>
+    <button id="location-button" type="button">⌖ 내 위치</button>
+    <button id="cities-button" type="button">지역 목록</button>
+  </nav>
+
+  <dialog id="cities-dialog" aria-labelledby="cities-title">
+    <form method="dialog" class="dialog-heading">
+      <h2 id="cities-title">지역 목록</h2>
+      <button aria-label="닫기">✕</button>
+    </form>
+
+    <form id="city-form">
+      <label for="city-input">도시 이름</label>
+      <div class="search-row">
+        <input id="city-input" type="search" placeholder="예: 부산, 인천" required>
+        <button id="search-button" type="submit">검색</button>
+      </div>
+    </form>
+    <p id="city-status" role="status"></p>
+    <ul id="city-list" class="city-list"></ul>
+  </dialog>
+
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <form method="dialog" class="dialog-heading">
+      <h2 id="report-title">문제 리포트</h2>
+      <button aria-label="닫기">✕</button>
+    </form>
+
+    <form id="report-form">
+      <p>예보와 달랐던 날씨를 기록해 주세요. 기록은 이 브라우저에 저장돼요.</p>
+      <label for="report-input">관찰한 날씨</label>
+      <textarea id="report-input" rows="4" maxlength="500"
+                placeholder="예: 흐림으로 표시됐지만 비가 내렸어요." required></textarea>
+      <button type="submit">기록 저장</button>
+      <p id="report-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
